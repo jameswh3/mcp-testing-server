@@ -29,6 +29,11 @@ Thank you for your interest in contributing! This document outlines how to contr
 
 - Check existing [issues](https://github.com/jhammonds/mcp-testing-server/issues) and [PRs](https://github.com/jhammonds/mcp-testing-server/pulls)
 - For major changes, open an issue first to discuss
+- Install pre-commit hooks (required for notebook cleanup before commits):
+   ```bash
+   pip install pre-commit
+   pre-commit install
+   ```
 
 ### Making Changes
 
