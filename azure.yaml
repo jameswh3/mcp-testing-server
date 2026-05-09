@@ -1,0 +1,39 @@
+metadata:
+  template: mcp-diagnostic-server
+name: mcp-diagnostic-server
+description: MCP server for testing agent response handling
+version: 1.0.0
+
+env:
+  - name: API_KEY
+    value: ${AZURE_ENV_NAME}
+  - name: PORT
+    value: "8080"
+
+resources:
+  backend:
+    type: azure-container-app
+    props:
+      image: "${CONTAINER_REGISTRY_ENDPOINT}mcp-diagnostic-server:latest"
+    settings:
+      auth:
+        enabled: false
+      http:
+        port: 8080
+    depends_on:
+      - acr
+
+  keyvault:
+    type: azure-keyvault
+    props:
+      name: "kv${SANITIZED_ENV_NAME}"
+
+  monitoring:
+    type: azure-app-insights
+    props:
+      name: "appins-${AZURE_ENV_NAME}"
+
+  acr:
+    type: azure-container-registry
+    props:
+      name: "acr${SANITIZED_ENV_NAME}"
