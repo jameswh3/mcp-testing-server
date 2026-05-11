@@ -4,8 +4,9 @@
 
 A complete, production-ready Python MCP diagnostic server for testing how agents handle:
 - **Response delays** (0-300 seconds)
-- **Large payloads** (1-10,000 KB)  
-- **Streaming responses** (chunked with configurable delays)
+- **Large payloads** (1-10,000 KB)
+- **Exact-length payloads** (precise character counts)
+- **Async jobs + polling** (submit now, check status later)
 - **Combined scenarios** (realistic timeout + payload tests)
 
 **Supported Agents:** Copilot Studio, M365 Agent Toolkit, Foundry, Custom Agents
@@ -147,6 +148,7 @@ python test_client.py
 4. Call tools:
    - `POST /tools/delay_response` with `{"delay_seconds": 5}`
    - `POST /tools/large_payload` with `{"size_kb": 512, "pattern": "json"}`
+  - `POST /tools/async_request` then `POST /tools/poll_status`
    - etc.
 
 ### M365 Agent Toolkit / Teams
@@ -193,17 +195,18 @@ Test response size limits
 ```json
 {
   "size_kb": 512,
-  "pattern": "json"  // or "random" or "repeated"
+  "pattern": "json"  // or "narrative", "public_domain", "repeated", "tabular"
 }
 ```
 
-### `POST /tools/streaming_response`
-Test incremental responses
+### `POST /tools/text_payload`
+Test exact-length text payloads
 ```json
 {
-  "chunk_count": 10,
-  "total_size_kb": 100,
-  "chunk_delay_ms": 100
+  "char_count": 50000,
+  "pattern": "narrative",
+  "include_content": true,
+  "delay_seconds": 0
 }
 ```
 
@@ -214,6 +217,26 @@ Realistic scenario (delay + payload)
   "delay_seconds": 10,
   "size_kb": 256,
   "description": "My test scenario"
+}
+```
+
+### `POST /tools/async_request`
+Submit a long-running job and get a `job_id` immediately
+```json
+{
+  "delay_seconds": 15,
+  "char_count": 50000,
+  "pattern": "narrative",
+  "include_content": false,
+  "description": "Long async payload test"
+}
+```
+
+### `POST /tools/poll_status`
+Poll for job completion status
+```json
+{
+  "job_id": "<job-id-from-async_request>"
 }
 ```
 

@@ -39,6 +39,11 @@ venv.bak/
 .env
 .env.local
 .env.*.local
+.deploy-secrets.local.txt
+
+# Local secret exports and ad-hoc credential files
+*.secrets.local.txt
+*.local.secrets
 
 # Azure
 .azure/

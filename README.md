@@ -8,17 +8,17 @@ This server provides diagnostic tools to test how different AI agents (Copilot S
 
 - **Response delays** - Test timeout thresholds
 - **Large payloads** - Test response size limits
-- **Streaming responses** - Test incremental data handling
-- **Combined scenarios** - Real-world stress tests
+- **Async jobs with polling** - Test non-blocking workflows
+- **Combined scenarios** - Real-world stress tests with delay + payload
 
 ## Features
 
 - 🔑 API Key authentication (Bearer token)
 - 📊 Request logging and diagnostics
 - 🚀 Containerized for Azure deployment
-- 🧪 5 diagnostic tools
+- 🧪 7 diagnostic tools
 - ⏱️ Configurable delays (0-300 seconds)
-- 📦 Configurable payload sizes (1-10000 KB)
+- 📦 Configurable payload sizes (1-10000 KB) and exact character counts
 
 ## Tools Available
 
@@ -34,15 +34,16 @@ Generate and return a large response payload.
 
 **Parameters:**
 - `size_kb` (number, 1-10000): Size in kilobytes
-- `pattern` (enum): `random`, `json`, or `repeated`
+- `pattern` (enum): `narrative`, `public_domain`, `json`, `repeated`, `tabular` (`random` aliases to `narrative`)
 
-### 3. `streaming_response`
-Send response in chunks with optional delays between chunks.
+### 3. `text_payload`
+Return text payload with exact requested character count.
 
 **Parameters:**
-- `chunk_count` (integer, 1-100): Number of chunks
-- `total_size_kb` (number, 1-10000): Total response size
-- `chunk_delay_ms` (integer, optional): Delay between chunks
+- `char_count` (integer): Exact number of characters to return
+- `pattern` (enum): `narrative`, `public_domain`, `json`, `repeated`, `tabular`
+- `include_content` (boolean, optional): Include full content in response
+- `delay_seconds` (number, 0-300, optional): Wait before responding
 
 ### 4. `combined_test`
 Test with both delay and large payload (realistic scenario).
@@ -56,6 +57,22 @@ Test with both delay and large payload (realistic scenario).
 Get server health and recent request statistics.
 
 **Parameters:** None
+
+### 6. `async_request`
+Submit a long-running job and get a `job_id` immediately.
+
+**Parameters:**
+- `delay_seconds` (number, 0-300): How long the background job waits before completion
+- `char_count` (integer, optional): Exact number of characters to generate
+- `pattern` (enum, optional): `narrative`, `public_domain`, `json`, `repeated`, `tabular`
+- `include_content` (boolean, optional): Include full generated content in final result
+- `description` (string, optional): Label for the submitted job
+
+### 7. `poll_status`
+Check the status of an async job submitted with `async_request`.
+
+**Parameters:**
+- `job_id` (string): Job identifier returned by `async_request`
 
 ## Local Development
 
@@ -118,6 +135,8 @@ The server validates the key against the `API_KEY` environment variable.
 - Create a custom connector pointing to your server URL
 - Add API key to custom connector headers
 - Test tool calls from your agent
+- See [docs/copilot-studio/copilot-studio-agent-instructions.md](docs/copilot-studio/copilot-studio-agent-instructions.md) for a ready-to-use instruction set
+
 
 ### M365 Agent Toolkit
 - Configure MCP connection in your Teams agent
@@ -166,6 +185,28 @@ The server validates the key against the `API_KEY` environment variable.
     "delay_seconds": 10,
     "size_kb": 512,
     "description": "10-second delay with 512KB JSON response"
+  }
+}
+```
+
+### Async submission + polling:
+```json
+{
+  "tool": "async_request",
+  "arguments": {
+    "delay_seconds": 15,
+    "char_count": 50000,
+    "pattern": "narrative",
+    "include_content": false
+  }
+}
+```
+
+```json
+{
+  "tool": "poll_status",
+  "arguments": {
+    "job_id": "<job-id-from-async_request>"
   }
 }
 ```

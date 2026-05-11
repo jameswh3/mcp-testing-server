@@ -5,6 +5,7 @@ param keyVaultName string = 'kvmcpdiag${uniqueString(resourceGroup().id)}'
 param appInsightsName string = 'appimc-${environmentName}'
 param containerAppEnvName string = 'cae-${environmentName}'
 param containerAppName string = 'ca-${environmentName}'
+@secure()
 param apiKey string
 param containerImage string
 
